@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checklist dos próximos 7 dias</title>
+<meta name="claude:search" content="Checklist interativa de sete dias para estruturar um departamento de marketing. A pessoa marca cada tarefa concluída e acompanha uma barra de progresso. Tarefas agrupadas em acessos e organização, marca e conteúdo, e pessoas e produção, em azul-marinho e azul. Lista de tarefas, to-do de onboarding.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4F6FA,#0B1A33);--card:light-dark(#FFFFFF,#132A4F);--ink:light-dark(#0B1A33,#F4F6FA);--soft:light-dark(#4A5568,#B9C7E0);--line:light-dark(#D9E0EC,#24406E);--blue:light-dark(#2F6BFF,#8FB4FF);--navy:#0B1A33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:'Space Grotesk',Arial,sans-serif;margin:0;line-height:1.05}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#0B1A33;color:#F4F6FA;padding:40px 0 32px}
+header p{margin:8px 0 0;color:#B9C7E0}
+header h1{font-size:clamp(32px,6vw,48px)}
+.prog{display:flex;align-items:center;gap:16px;margin-top:28px;flex-wrap:wrap}
+.big{font-size:44px;font-weight:700;color:#F4F6FA}
+.bar{flex:1 1 240px;height:14px;background:#24406E;border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:#2F6BFF;border-radius:99px;transition:width .3s}
+.lbl{color:#B9C7E0;font-size:15px}
+</style>
+<header>
+<div class="wrap">
+<h1>Checklist dos próximos 7 dias</h1>
+<p>De 18 a 24/12 · o que precisa estar resolvido para estruturar o marketing do Grupo Lucro Azul</p>
+<div class="prog"><span class="big" id="pct">0%</span><div class="bar"><div class="fill" id="fill"></div></div><span class="lbl" id="cnt"></span></div>
+</div>
+</header>
+
+<style>
+main{padding:28px 0 48px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 8px;margin-bottom:18px}
+section h2{font-size:22px;display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}
+section h2 small{font:600 14px Inter,sans-serif;color:var(--soft)}
+label{display:flex;gap:14px;align-items:flex-start;padding:12px 4px;border-top:1px solid var(--line);cursor:pointer;min-height:44px}
+label:first-of-type{border-top:0}
+input{appearance:none;flex:none;width:24px;height:24px;margin:1px 0 0;border:2px solid var(--blue);border-radius:7px;display:grid;place-items:center;cursor:pointer}
+input:checked{background:var(--blue)}
+input:checked::after{content:"";width:6px;height:11px;border:solid var(--card);border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input:checked+span{color:var(--soft);text-decoration:line-through}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--soft);font-size:14px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+</style>
+<main class="wrap">
+<div id="list"></div>
+<div class="foot"><span>As marcações ficam salvas neste navegador.</span><button id="reset" type="button">Desmarcar tudo</button></div>
+</main>
+
+<script>
+{
+const groups=[
+ {t:'Acessos e organização',items:[
+  ['ig','Acessos aos perfis do Instagram da Ative e da Lucro Azul'],
+  ['ads','Acessos às contas de anúncio'],
+  ['email','E-mail do marketing'],
+  ['drive','Pasta no Drive para centralizar os materiais'],
+  ['planilha','Planilha de acessos do marketing'],
+  ['materiais','Logotipos, manuais da marca, fotos, vídeos e gravações de palestras e materiais externos']]},
+ {t:'Marca e conteúdo',items:[
+  ['marca','Definição da nova marca do Grupo Lucro Azul'],
+  ['calendario','Diagnóstico e definição do calendário editorial dos 4 perfis']]},
+ {t:'Pessoas e produção',items:[
+  ['rh','Reunião com o RH sobre comunicação interna e ações de endomarketing'],
+  ['gravacao','Gravação de conteúdos com os sócios e a equipe'],
+  ['fotos','Agendar a data das fotos institucionais da equipe']]}
+];
+const KEY='checklist7dias-lucroazul';
+let done={};
+try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const list=document.getElementById('list');
+list.innerHTML=groups.map((g,gi)=>`<section><h2>${g.t}<small id="g${gi}"></small></h2>${g.items.map(([id,txt])=>`<label><input type="checkbox" id="${id}"${done[id]?' checked':''}><span>${txt}</span></label>`).join('')}</section>`).join('');
+const total=groups.reduce((n,g)=>n+g.items.length,0);
+function update(){
+ let n=0;
+ groups.forEach((g,gi)=>{const k=g.items.filter(([id])=>done[id]).length;n+=k;document.getElementById('g'+gi).textContent=k+' de '+g.items.length});
+ const p=Math.round(n/total*100);
+ document.getElementById('pct').textContent=p+'%';
+ document.getElementById('fill').style.width=p+'%';
+ document.getElementById('cnt').textContent=n+' de '+total+' tarefas concluídas';
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+list.addEventListener('change',e=>{done[e.target.id]=e.target.checked;save();update()});
+document.getElementById('reset').addEventListener('click',()=>{done={};list.querySelectorAll('input').forEach(i=>i.checked=false);save();update()});
+addEventListener('claude:export',e=>e.detail.setRows('#list',groups.flatMap(g=>g.items.map(([id,txt])=>({Grupo:g.t,Tarefa:txt,Feito:done[id]?'Sim':'Não'})))));
+update();
+}
+</script>
+</body>
+</html>
